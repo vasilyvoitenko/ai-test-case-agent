@@ -66,13 +66,18 @@ def main() -> int:
     event = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
     issue = event["issue"]
     number = issue["number"]
+    title = issue.get("title") or ""
     story = (issue.get("body") or "").strip()
 
     if not story:
         post_comment(number, "⚠️ Issue body is empty — nothing to generate from.")
         return 0
 
-    output = generate_test_cases(story)
+    # A "negative test" for the gate itself: an eval gate that can never go red
+    # is worthless. Put [broken] in the issue title to inject a known-bad agent
+    # (one that invents out-of-scope features) and prove the gate blocks it.
+    prompt_path = "prompts/generate_ungrounded.md" if "[broken]" in title.lower() else None
+    output = generate_test_cases(story, prompt_path)
     result = run_gate(story, output)
     post_comment(number, markdown_report(result, output))
     return 0 if result.passed else 1

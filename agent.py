@@ -13,13 +13,15 @@ from openai import OpenAI
 MODEL = "gpt-4o-mini"          # cheap + good enough for a demo
 GENERATE_TEMPERATURE = 0.2     # low = more predictable output ("hardness")
 
-# Which prompt the agent runs with. Swap via AGENT_PROMPT to demo a "broken"
-# agent and watch the eval gate catch it.
-PROMPT_PATH = os.environ.get("AGENT_PROMPT", "prompts/generate.md")
-PROMPT = (Path(__file__).parent / PROMPT_PATH).read_text()
+
+def _load_prompt(prompt_path: str | None) -> str:
+    # Resolved at call time (not import time) so callers can swap the prompt --
+    # e.g. inject a deliberately "broken" prompt to prove the gate catches it.
+    path = prompt_path or os.environ.get("AGENT_PROMPT", "prompts/generate.md")
+    return (Path(__file__).parent / path).read_text()
 
 
-def generate_test_cases(story_text: str) -> dict:
+def generate_test_cases(story_text: str, prompt_path: str | None = None) -> dict:
     """Call the model and return the parsed JSON output.
 
     Raises json.JSONDecodeError if the model returns invalid JSON -- we let that
@@ -31,7 +33,7 @@ def generate_test_cases(story_text: str) -> dict:
         temperature=GENERATE_TEMPERATURE,
         response_format={"type": "json_object"},
         messages=[
-            {"role": "system", "content": PROMPT},
+            {"role": "system", "content": _load_prompt(prompt_path)},
             {"role": "user", "content": story_text},
         ],
     )

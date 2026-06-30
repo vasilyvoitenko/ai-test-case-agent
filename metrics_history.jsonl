@@ -1,0 +1,2 @@
+{"timestamp": "2026-06-30 17:01:53", "prompt": "prompts/generate.md", "n": 3, "pass_rate": 1.0, "avg_coverage": 5.0, "avg_clarity": 4.67, "grounded_no": 0}
+{"timestamp": "2026-06-30 17:06:18", "prompt": "prompts/generate_ungrounded.md", "n": 3, "pass_rate": 0.0, "avg_coverage": 4.0, "avg_clarity": 4.0, "grounded_no": 3}

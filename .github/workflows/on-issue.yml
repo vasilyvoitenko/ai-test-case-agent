@@ -1,0 +1,28 @@
+name: test-case-agent
+
+# Trigger: an event, not a human. When an issue is opened, the agent runs.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write     # needed to post the result comment
+  contents: read
+
+jobs:
+  generate-and-evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Run agent + eval gate
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}   # you add this secret
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}        # provided automatically
+        run: python run_ci.py
